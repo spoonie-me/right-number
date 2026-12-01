@@ -28,7 +28,7 @@ class Base(unittest.TestCase):
         self.addCleanup(patch.stop)
 
     def verdict(self, sentence, cells, operation="same", table=TABLE):
-        (self.root / "d.md").write_text(sentence + "\n" + table)
+        (self.root / "d.md").write_text(sentence + "\n" + table, encoding="utf-8")
         out = server.check_numbers("d.md", [{"number": "N1", "operation": operation, "cells": cells}])
         return out["results"][0]["verdict"]
 
@@ -63,13 +63,13 @@ class Verdicts(Base):
             self.assertEqual(self.verdict("Walking attendance was 78%.", cells, op), "BAD LINK")
 
     def test_skipped_numbers_show_up(self):
-        (self.root / "d.md").write_text("Walking attendance was 78%. It was 2025.\n" + TABLE)
+        (self.root / "d.md").write_text("Walking attendance was 78%. It was 2025.\n" + TABLE, encoding="utf-8")
         out = server.check_numbers("d.md", [])
         self.assertEqual([r["verdict"] for r in out["results"]], ["NOT SUBMITTED"] * 2)
 
     def test_report_escapes_and_lists_unchecked_numbers(self):
-        (self.root / "d.md").write_text("Half of walkers saw https://x.org at week 12.\n" + TABLE)
-        report = Path(server.check_numbers("d.md", [])["report_saved_to"]).read_text()
+        (self.root / "d.md").write_text("Half of walkers saw https://x.org at week 12.\n" + TABLE, encoding="utf-8")
+        report = Path(server.check_numbers("d.md", [])["report_saved_to"]).read_text(encoding="utf-8")
         self.assertNotIn("https://x.org", report)
         self.assertIn("NOT checked", report)
 
@@ -103,7 +103,7 @@ class ReviewRepros(Base):
         self.assertEqual(self.verdict("Attendance in the walking group was 78%.", ["T1:r1c1"], table=twins), "CHECK BY HAND")
 
     def test_incomplete_list_says_so(self):
-        (self.root / "d.md").write_text("Walking attendance was 78%.\n" + TABLE)
+        (self.root / "d.md").write_text("Walking attendance was 78%.\n" + TABLE, encoding="utf-8")
         self.assertIn("INCOMPLETE", server.check_numbers("d.md", []))
 
     def test_time_point_and_unit_must_match(self):
@@ -112,11 +112,11 @@ class ReviewRepros(Base):
         for sentence in ["Week 24 sleep in the walking group was 7.1 hours.",
                          "Week 12 sleep in the walking group was 7.1 minutes.",
                          "Sleep in the walking group was 7.1 hours."]:
-            (self.root / "d.md").write_text(sentence + "\n" + table)
+            (self.root / "d.md").write_text(sentence + "\n" + table, encoding="utf-8")
             rows = server.check_numbers("d.md", [{"number": k, "operation": "same", "cells": ["T1:r1c1"]}
                                                   for k in ("N1", "N2", "N3")])["results"]
             self.assertTrue(all(r["verdict"] in ("CHECK BY HAND", "NOT SUBMITTED") for r in rows), sentence)
-        (self.root / "d.md").write_text(good + "\n" + table)
+        (self.root / "d.md").write_text(good + "\n" + table, encoding="utf-8")
         rows = server.check_numbers("d.md", [{"number": "N1", "operation": "same", "cells": ["T1:r1c1"]}])["results"]
         self.assertEqual(rows[-1]["written"] if len(rows) == 1 else rows[0]["written"], "7.1")
 
