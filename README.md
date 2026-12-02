@@ -6,9 +6,31 @@ A local model reads a health document and says which table cell each number in t
 
 **A demo, not a fact checker or medical product. Made-up data only.**
 
+## Install on Windows (Dell Pro Max 16 Plus)
+
+> Status, 2 December 2026: on a Dell Pro Max 16 Plus (Windows) the tests pass. A run in Portable Computer with PPLX 27B has not been confirmed yet.
+
+1. In the Perplexity app, sign in, then in Settings > Local Inference download PPLX 27B. When the card shows Ready, pick PPLX 27B under Local in the model menu. Local tools are used only in Local mode.
+2. Install Python 3 from python.org, or with `winget install -e --id Python.Python.3.13`. Open a new PowerShell window afterwards.
+3. Get this repo (Git, or GitHub's Download ZIP), open PowerShell in its folder and run the tests:
+
+```powershell
+python -m unittest discover -s tests
+```
+
+4. Find the full path to Python (the app needs a full path, it does not search PATH):
+
+```powershell
+python -c "import sys; print(sys.executable)"
+```
+
+5. Menu > Settings > MCP servers > Add server > Local (stdio). Name: `right-number`. Command: the path from step 4. Argument: the full path to `server.py`. Press Test, then Add.
+6. Skills: Perplexity's help pages do not describe adding a `SKILL.md`. If your app has a Skills page, upload `skill/right-number/SKILL.md`. Without it, check that the model gives the tool's verdicts unchanged.
+7. If you change the code, stop the old server process (`tasklist /v /fi "imagename eq python.exe"` shows its id, then `Stop-Process -Id <id>`) so Portable Computer starts a new one.
+
 ## Install on a Dell GB10 (Linux)
 
-> Status, 30 November 2026: the tests run. On a Dell GB10, a test script (not Portable Computer) drove an earlier or current build with the local model `qwen3-coder-next` from start to finish on the sample files. The Portable Computer steps below follow Perplexity's help pages and have NOT been run yet.
+> Status, 2 December 2026: not tested on the GB10. On the author's GB10 (Ubuntu 26.04.1) the app said on-device models were unavailable because GPU memory capacity could not be determined, so no local model ran there. The steps below follow Perplexity's help pages.
 
 1. Install Portable Computer:
 
@@ -29,9 +51,11 @@ python3 -m unittest discover -s tests
 ```
 
 4. Settings > MCP servers > Add server > Local (stdio). Name: `right-number`. Command: `/usr/bin/python3`. Argument: the full path to `server.py`. To use your own folder, set `RIGHT_NUMBER_DIR` to its full path.
-5. Add the skill: upload `skill/right-number/SKILL.md`.
+5. Skill: upload `skill/right-number/SKILL.md` if your app has a Skills page (Perplexity's help pages do not describe one).
 
 ## Try it without Portable Computer
+
+On Windows use `python` in place of `python3`.
 
 ```bash
 python3 tools/smoke_test.py
@@ -41,7 +65,9 @@ The sample is made up, with two planted mistakes. With the links typed in the sc
 
 ## Run
 
-Ask: `Check the numbers in sample-report.md`. What a model links differs between runs and models.
+Ask: `Use only the Right Number tools to check the numbers in sample-report.md. Report each result exactly as the tool returns it. Do not search the web and do not change or upgrade any result.`
+
+What a model links differs between runs and models.
 
 ## How it works
 
@@ -58,7 +84,7 @@ Ask: `Check the numbers in sample-report.md`. What a model links differs between
 - It does not understand the sentence. It also ignores the lines around it: a heading or the next sentence can change the meaning ("This is false.", "Women only").
 - Numbers written as words are listed, not checked. So are numbers read as part of a table name, such as "week 12".
 - Numbers inside tables are not checked against each other.
-- Markdown tables only. No PDF, images or charts. Up to 60 numbers per file.
+- Markdown tables only. No PDF, images or charts. Files up to 200 KB. Up to 60 numbers per file.
 - Numbers joined to letters or by `/` (B12, 40mg, 5/10) are not checked. In a range such as 5-10, only the first number may be read. Tables need outer pipes.
 
 ## What leaves the machine
